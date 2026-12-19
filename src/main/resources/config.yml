@@ -38,6 +38,8 @@ menus:
     title: '&8Manage &6{redeem}'
   items:
     title: '&8Rewards &7» &6{redeem}'
+  preview:
+    title: '&8Redeem Preview &7» &6{redeem}'
 
 messages:
   prefix: '&8[&6XRedeem&8] &r'
@@ -46,6 +48,7 @@ messages:
   no-permission: '&cYou do not have permission to claim &e{redeem}&c.'
   usage-player: '&eUsage: &6/redeem <name>'
   usage-set: '&eUsage: &6/redeem set <name>'
+  usage-preview: '&eUsage: &6/redeem preview <name>'
   usage-rename: '&eUsage: &6/rd rename <old> <new>'
   usage-delete: '&eUsage: &6/rd delete <name>'
   invalid-name: '&cInvalid redeem name. Use 1-32 letters, numbers, _ or -.'
