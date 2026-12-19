@@ -1,7 +1,7 @@
 name: XRedeem
 version: 1.0.0
 main: me.zennbu.xredeem.XRedeem
-api-version: '1.21.11'
+api-version: '1.21'
 author: Zennbu
 description: Advanced GUI-managed redeem rewards system
 commands:
