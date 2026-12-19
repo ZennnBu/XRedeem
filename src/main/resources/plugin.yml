@@ -1,17 +1,17 @@
 name: XRedeem
-version: 1.0.0
+version: 1.1.0
 main: me.zennbu.xredeem.XRedeem
 api-version: '1.21'
 author: Zennbu
-description: Advanced GUI-managed redeem rewards system
+description: Advanced GUI-managed redeem rewards with configurable permissions and cooldowns
 commands:
   redeem:
-    description: Claim or create a redeem
+    description: Claim rewards or create a redeem
     usage: /redeem <name>
   rd:
-    description: XRedeem administration
-    usage: /rd gui|reload
+    description: Open and manage XRedeem
+    usage: /rd <gui|reload|rename|delete|cancel>
 permissions:
   xredeem.admin:
-    description: Access XRedeem administration
+    description: Access all XRedeem administration features
     default: op
