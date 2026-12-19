@@ -69,6 +69,11 @@ public final class XRedeem extends JavaPlugin implements Listener, CommandExecut
     @Override public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (command.getName().equalsIgnoreCase("redeem")) {
             if (args.length == 0) { send(sender, "usage-player"); return true; }
+            if (args[0].equalsIgnoreCase("preview")) {
+                if (!(sender instanceof Player viewer)) { send(sender, "player-only"); return true; }
+                if (args.length < 2) { send(viewer, "usage-preview"); return true; }
+                openPreview(viewer, normalize(args[1])); return true;
+            }
             if (args[0].equalsIgnoreCase("set")) {
                 if (!isAdmin(sender)) { send(sender, "admin-only"); return true; }
                 if (args.length < 2) { send(sender, "usage-set"); return true; }
@@ -264,7 +269,31 @@ public final class XRedeem extends JavaPlugin implements Listener, CommandExecut
                 "&eClick to rename this redeem.");
         put(inv, 32, Material.TNT, "&cDelete Redeem", "&7Permanently delete this redeem and its history.",
                 "&cClick, then type DELETE.");
+        put(inv, 34, Material.ENDER_EYE, "&bPreview Redeem", "&7View the saved rewards without claiming them.",
+                "&eClick to preview.");
         put(inv, 49, Material.ARROW, "&7Back", "&7Return to redeem list.");
+        player.openInventory(inv);
+    }
+
+    private void openPreview(Player player, String id) {
+        String base = "redeems." + id;
+        if (!validId(id) || !redeems.contains(base)) { send(player, "redeem-not-found", "redeem", id); return; }
+        List<ItemStack> rewards = getRewards(id);
+        Inventory inv = createMenu(player, "preview", id, 0, 54,
+                getConfig().getString("menus.preview.title", "&8Redeem Preview &7» &6{redeem}").replace("{redeem}", id));
+        for (int i = 0; i < Math.min(45, rewards.size()); i++) {
+            ItemStack display = rewards.get(i).clone();
+            ItemMeta meta = display.getItemMeta();
+            if (meta != null) {
+                List<String> lore = meta.hasLore() ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
+                lore.add(color("&8Preview only - not claimed"));
+                meta.setLore(lore);
+                display.setItemMeta(meta);
+            }
+            inv.setItem(i, display);
+        }
+        put(inv, 49, Material.BARRIER, "&cClose Preview", "&7No rewards have been claimed.");
+        put(inv, 53, Material.PAPER, "&6Reward Stacks: " + rewards.size(), "&7This is a read-only preview.");
         player.openInventory(inv);
     }
 
@@ -332,6 +361,7 @@ public final class XRedeem extends JavaPlugin implements Listener, CommandExecut
             }
             case "detail" -> handleDetailClick(player, holder.redeem, slot, event.isRightClick());
             case "items" -> handleItemsClick(player, holder.redeem, slot, event.isRightClick());
+            case "preview" -> { if (slot == 49) player.closeInventory(); }
         }
     }
 
@@ -350,6 +380,7 @@ public final class XRedeem extends JavaPlugin implements Listener, CommandExecut
             case 24 -> redeems.set(base + ".include-offhand", !redeems.getBoolean(base + ".include-offhand", true));
             case 30 -> { prompt(player, "rename:" + id, "prompt-rename"); return; }
             case 32 -> { prompt(player, "delete:" + id, "prompt-delete"); return; }
+            case 34 -> { openPreview(player, id); return; }
             case 49 -> { openMain(player, 0); return; }
             default -> { return; }
         }
@@ -528,6 +559,7 @@ public final class XRedeem extends JavaPlugin implements Listener, CommandExecut
             if (args.length == 1) {
                 List<String> choices = new ArrayList<>();
                 if (isAdmin(sender)) choices.add("set");
+                choices.add("preview");
                 ConfigurationSection section = redeems.getConfigurationSection("redeems");
                 if (section != null) choices.addAll(section.getKeys(false));
                 return choices.stream().filter(s -> s.toLowerCase(Locale.ROOT).startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
