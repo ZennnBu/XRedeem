@@ -1,0 +1,3 @@
+# Redeem definitions are created by /redeem set <name>.
+# The GUI can toggle, rename, copy reward items, and edit limits/cooldowns.
+redeems: {}
