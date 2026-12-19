@@ -1,56 +1,81 @@
-# XRedeem - Global configuration
-# Edit messages and defaults here, then use /rd reload.
+# ============================================================
+# XRedeem - Advanced Configuration
+# Color codes: &a, &c, &6, etc. Reload with /rd reload.
+# Cooldowns are in seconds. 0 = disabled. Max claims 0 = unlimited.
+# ============================================================
+
+defaults:
+  enabled: true
+  permission-required: true
+  permission-format: "redeem.{redeem}"
+  cooldown-seconds: 0
+  max-claims: 0
+  include-armor: true
+  include-offhand: true
+
+features:
+  permission-check: true
+  cooldown: true
+  claim-limit: true
+  world-blacklist: true
+  armor-copy: true
+  offhand-copy: true
+  success-sound: true
+
 settings:
-  # Permission required for each redeem is also configurable per redeem in redeems.yml.
-  default-permission-required: true
-  # Include equipped armor when copying an admin's inventory into a redeem.
-  include-armor-by-default: true
-  # Include offhand item when copying inventory.
-  include-offhand-by-default: true
-  # Prevent players from claiming while in these worlds. Empty list disables this check.
   disabled-worlds: []
-  # Play a sound when a claim succeeds.
+  drop-overflow-items: true
   success-sound:
     enabled: true
     sound: ENTITY_PLAYER_LEVELUP
     volume: 0.8
     pitch: 1.2
-  # Drop reward items at the player's feet if their inventory is full.
-  drop-overflow-items: true
+
+menus:
+  main:
+    title: '&8XRedeem &8» &6Redeems'
+  detail:
+    title: '&8Manage &6{redeem}'
+  items:
+    title: '&8Rewards &7» &6{redeem}'
 
 messages:
   prefix: '&8[&6XRedeem&8] &r'
   player-only: '&cOnly players can use this command.'
-  no-permission: '&cYou do not have permission to use this redeem.'
-  admin-only: '&cYou must be an operator or have xredeem.admin.'
+  admin-only: '&cOnly operators or players with &fxredeem.admin &ccan use this.'
+  no-permission: '&cYou do not have permission to claim &e{redeem}&c.'
   usage-player: '&eUsage: &6/redeem <name>'
   usage-set: '&eUsage: &6/redeem set <name>'
-  redeem-created: '&aRedeem &e{redeem} &acreated. Put the reward items in your inventory and use the GUI to save them.'
-  redeem-exists: '&cThat redeem already exists.'
+  usage-rename: '&eUsage: &6/rd rename <old> <new>'
+  usage-delete: '&eUsage: &6/rd delete <name>'
+  invalid-name: '&cInvalid redeem name. Use 1-32 letters, numbers, _ or -.'
+  invalid-permission: '&cInvalid permission node.'
+  redeem-created: '&aCreated redeem &e{redeem}&a. Open &f/rd gui &ato configure rewards.'
+  redeem-exists: '&cRedeem &e{redeem} &calready exists.'
   redeem-not-found: '&cRedeem &e{redeem} &cdoes not exist.'
-  redeem-disabled: '&cThis redeem is currently disabled.'
-  no-rewards: '&cThis redeem has no rewards configured yet.'
-  first-claim: '&aYou successfully claimed &e{redeem}&a for the first time!'
-  repeat-claim: '&aYou successfully claimed &e{redeem}&a again!'
-  already-claimed: '&cYou have already reached the claim limit for &e{redeem}&c.'
-  cooldown: '&cYou must wait &e{time} &cbefore claiming this again.'
+  redeem-disabled: '&cRedeem &e{redeem} &cis currently disabled.'
+  no-rewards: '&cThis redeem has no rewards configured.'
+  first-claim: '&aYou claimed &e{redeem} &afor the first time!'
+  repeat-claim: '&aYou claimed &e{redeem} &aagain! &7Total claims: &f{claims}'
+  already-claimed: '&cYou reached the claim limit (&e{limit}&c) for &e{redeem}&c.'
+  cooldown: '&cYou must wait &e{time} &cbefore claiming &e{redeem}&c again.'
+  inventory-full: '&cYour inventory is full. Make space before claiming.'
   world-disabled: '&cRedeems are disabled in this world.'
-  redeem-disabled-by-admin: '&aRedeem &e{redeem} &ahas been enabled/disabled.'
-  items-saved: '&aSaved &e{amount} &areward item stack(s) for &e{redeem}&a.'
+  items-saved: '&aSaved &e{amount} &areward stack(s) for &e{redeem}&a.'
+  reward-removed: '&aRemoved a reward stack from &e{redeem}&a.'
+  rewards-cleared: '&aCleared all rewards from &e{redeem}&a.'
   setting-updated: '&aUpdated &e{setting} &afor &e{redeem}&a.'
-  prompt-rename: '&eType the new redeem command name in chat. Type cancel to stop.'
-  prompt-cooldown: '&eType cooldown in seconds (0 = no cooldown). Type cancel to stop.'
-  prompt-limit: '&eType max claims (0 = unlimited). Type cancel to stop.'
-  invalid-number: '&cPlease enter a valid non-negative whole number.'
+  prompt-rename: '&eEnter the new redeem name in chat. Type cancel to stop.'
+  prompt-cooldown: '&eEnter cooldown in seconds (0 = no cooldown). Type cancel to stop.'
+  prompt-limit: '&eEnter max claims per player (0 = unlimited). Type cancel to stop.'
+  prompt-permission: '&eEnter the permission node (example: redeem.vip). Type cancel to stop.'
+  prompt-delete: '&cType DELETE in chat to permanently delete this redeem. Type cancel to stop.'
+  invalid-number: '&cEnter a valid non-negative whole number.'
   rename-success: '&aRedeem renamed to &e{redeem}&a.'
-  reload: '&aXRedeem configuration reloaded.'
-  unknown-admin-command: '&cUnknown admin command. Use /rd gui or /rd reload.'
+  rename-failed: '&cCould not rename that redeem. Check the name and try again.'
+  delete-confirmation-failed: '&cDeletion cancelled: confirmation text did not match.'
+  redeem-deleted: '&aDeleted redeem &e{redeem} &aand its claim history.'
+  reload: '&aXRedeem configuration and data files reloaded.'
+  unknown-admin-command: '&cUnknown command. Use /rd gui, reload, rename, delete or cancel.'
   cancelled: '&7Input cancelled.'
-  admin-created: '&aRedeem created.'
-  gui-title: '&8XRedeem &7» &6Redeems'
-  gui-detail-title: '&8Manage &6{redeem}'
-  gui-toggle-on: '&aEnabled'
-  gui-toggle-off: '&cDisabled'
-
-# Supported placeholders in messages:
-# {redeem}, {player}, {time}, {amount}, {setting}
+# Placeholders: {redeem}, {player}, {time}, {amount}, {setting}, {claims}, {limit}
