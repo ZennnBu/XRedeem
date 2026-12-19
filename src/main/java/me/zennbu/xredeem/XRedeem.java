@@ -284,6 +284,8 @@ public final class XRedeem extends JavaPlugin implements Listener, CommandExecut
         }
         put(inv, 45, Material.CHEST, "&aCopy Current Inventory", "&7Replace rewards with your inventory.",
                 "&7Armor/offhand follow their toggles.", "&eClick to copy.");
+        put(inv, 46, Material.ITEM_FRAME, "&bAdd Main-Hand Item", "&7Add one copy of the item in your main hand.",
+                "&eClick to add.");
         put(inv, 47, Material.BARRIER, "&cClear All Rewards", "&7Remove every saved reward stack.");
         put(inv, 49, Material.ARROW, "&7Back", "&7Return to redeem settings.");
         put(inv, 53, Material.PAPER, "&6Reward Stacks: " + rewards.size(),
@@ -329,7 +331,7 @@ public final class XRedeem extends JavaPlugin implements Listener, CommandExecut
                 }
             }
             case "detail" -> handleDetailClick(player, holder.redeem, slot, event.isRightClick());
-            case "items" -> handleItemsClick(player, holder.redeem, slot);
+            case "items" -> handleItemsClick(player, holder.redeem, slot, event.isRightClick());
         }
     }
 
@@ -354,8 +356,17 @@ public final class XRedeem extends JavaPlugin implements Listener, CommandExecut
         saveRedeems(); openDetail(player, id);
     }
 
-    private void handleItemsClick(Player player, String id, int slot) {
+    private void handleItemsClick(Player player, String id, int slot, boolean rightClick) {
         if (slot == 45) { saveInventoryRewards(player, id); return; }
+        if (slot == 46) {
+            ItemStack hand = player.getInventory().getItemInMainHand();
+            if (hand == null || hand.getType().isAir()) { send(player, "empty-main-hand"); openItems(player, id); return; }
+            List<ItemStack> rewards = getRewards(id);
+            if (rewards.size() >= 45) { send(player, "too-many-reward-stacks"); openItems(player, id); return; }
+            rewards.add(hand.clone());
+            redeems.set("redeems." + id + ".rewards", rewards);
+            saveRedeems(); send(player, "reward-added", "redeem", id); openItems(player, id); return;
+        }
         if (slot == 47) {
             redeems.set("redeems." + id + ".rewards", new ArrayList<ItemStack>());
             saveRedeems(); send(player, "rewards-cleared", "redeem", id); openItems(player, id); return;
@@ -364,9 +375,15 @@ public final class XRedeem extends JavaPlugin implements Listener, CommandExecut
         if (slot >= 0 && slot < 45) {
             List<ItemStack> rewards = getRewards(id);
             if (slot < rewards.size()) {
-                rewards.remove(slot);
+                if (rightClick && rewards.get(slot).getAmount() > 1) {
+                    rewards.get(slot).setAmount(rewards.get(slot).getAmount() - 1);
+                    send(player, "reward-amount-decreased", "redeem", id);
+                } else {
+                    rewards.remove(slot);
+                    send(player, "reward-removed", "redeem", id);
+                }
                 redeems.set("redeems." + id + ".rewards", rewards);
-                saveRedeems(); send(player, "reward-removed", "redeem", id);
+                saveRedeems();
                 openItems(player, id);
             }
         }
