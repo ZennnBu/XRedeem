@@ -6,30 +6,43 @@ Advanced GUI-managed redeem rewards for Paper 1.21.11 and Java 25.
 - `/redeem set <name>` — create a redeem (operator or `xredeem.admin`).
 - `/redeem <name>` — claim its rewards.
 - `/rd gui` — open the admin GUI.
-- `/rd reload` — reload configuration files.
-- `/rd rename <old> <new>` — rename a redeem and carry claim records across.
+- `/rd reload` — reload configuration and data files.
+- `/rd rename <old> <new>` — rename a redeem and migrate claim history.
+- `/rd delete <name>` — delete a redeem and its claim history.
+- `/rd cancel` — cancel a pending chat input.
 
-## GUI workflow
-1. Create a redeem with `/redeem set unstable`.
-2. Put the reward items in your inventory.
-3. Open `/rd gui` and select the redeem.
-4. Choose **Save Items From Inventory**.
-5. Configure enabled state, permission requirement, cooldown, claim limit, armor copying, and command name.
+## Admin GUI
+The main menu supports pagination. Each redeem has a settings menu for enable/disable, reward editing, cooldown, per-player claim limit, permission node, armor/offhand copying, command rename, and deletion.
+
+The rewards editor supports:
+- Copy the admin's current inventory into the reward list.
+- Add one item from the admin's main hand.
+- Left-click a reward stack to remove it.
+- Right-click a reward stack to reduce its amount by one.
+- Clear all saved rewards.
+- Include or exclude equipped armor and offhand independently.
+
+Inventory copying is non-destructive: it copies items and does not remove them from the admin.
 
 ## LuckPerms
-XRedeem uses Bukkit's permission API, so it works with LuckPerms without a hard dependency:
+XRedeem uses Bukkit's permission API; LuckPerms is not a hard dependency.
+Example:
 ```
 /lp group VIP permission set redeem.vip true
 ```
-A player in the VIP group can then use `/redeem vip` if that redeem's permission requirement is enabled.
+Set the VIP redeem's permission node to `redeem.vip` and leave permission checks enabled.
 
 ## Configuration
-- `config.yml` — global settings, worlds, sounds, overflow handling, and all player/admin messages.
-- `redeems.yml` — per-redeem enabled state, rewards, permission, cooldown, claim limit, and inventory-copy options.
-- `data.yml` — UUID-based claim counts and timestamps.
-- `plugin.yml` — command and permission metadata.
+- `config.yml`: global feature switches, defaults, GUI titles, messages, sounds, world blacklist and overflow behavior.
+- `redeems.yml`: per-redeem settings and serialized reward items.
+- `data.yml`: UUID-based claim counts and last-claim timestamps.
+- `plugin.yml`: commands and admin permission.
 
-Cooldowns are configured in seconds. A claim limit of `0` means unlimited claims. A cooldown of `0` disables cooldown. The first successful claim, later successful claims, claim-limit failures, cooldown failures, and permission failures each have separate configurable messages.
+All messages are configurable, including first claim, repeat claim, claim-limit failure, cooldown failure, permission failure, disabled redeem, and inventory-full messages. Color codes use `&`. Cooldowns use seconds; max claims `0` means unlimited.
 
 ## Build
-Run `gradle build` with JDK 25. The JAR is created in `build/libs/`. GitHub Actions builds the JAR on pushes and manual workflow dispatch.
+Use JDK 25 and Gradle 9.2.1:
+```
+gradle build
+```
+The JAR is output to `build/libs/XRedeem-1.1.0.jar`. GitHub Actions builds and uploads the artifact.
